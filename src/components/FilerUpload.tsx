@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import removeIcon from "../assets/remove.png";
 import removeIconHover from "../assets/remove-hover.png";
+import { commonClasses } from "../styles/common";
 
 interface Props {
   onFileSelect: (file: File | null) => void;
@@ -10,6 +11,7 @@ export default function FileUpload({ onFileSelect }: Props) {
   const [dragOver, setDragOver] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [hovered, setHovered] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -31,15 +33,14 @@ export default function FileUpload({ onFileSelect }: Props) {
     setSelectedFile(null);
     onFileSelect(null);
     setHovered(false);
-    const input = document.getElementById(
-      "fileInput"
-    ) as HTMLInputElement | null;
-    if (input) input.value = "";
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   return (
     <div className="mb-6">
-      <label className="mt-2 mb-1 block text-base font-normal">Photo</label>
+      <label className={`mt-2 mb-1 block ${commonClasses.formLabel}`}>Photo</label>
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -47,13 +48,12 @@ export default function FileUpload({ onFileSelect }: Props) {
         }}
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
-        onClick={() => document.getElementById("fileInput")?.click()}
-        className={`w-full max-w-[426px] h-[96px] rounded-lg flex items-center justify-center border px-3 cursor-pointer
-          ${
-            dragOver
-              ? "border-2 border-primary"
-              : "border border-border-default"
-          } bg-white relative`}
+        onClick={() => fileInputRef.current?.click()}
+        className={`${commonClasses.fileUploadArea} ${
+          dragOver
+            ? commonClasses.fileUploadAreaDragOver
+            : commonClasses.fileUploadAreaNormal
+        }`}
       >
         {selectedFile ? (
           <div className="flex items-center justify-center w-full px-2">
@@ -78,8 +78,8 @@ export default function FileUpload({ onFileSelect }: Props) {
         )}
       </div>
       <input
+        ref={fileInputRef}
         type="file"
-        id="fileInput"
         className="hidden"
         onChange={handleFileChange}
       />

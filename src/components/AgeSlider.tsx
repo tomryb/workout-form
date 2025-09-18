@@ -1,4 +1,5 @@
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState, useCallback } from "react";
+import { commonClasses } from "../styles/common";
 
 interface Props {
   value: number;
@@ -11,7 +12,7 @@ export default function AgeSlider({ value, onChange }: Props) {
   const sliderRef = useRef<HTMLInputElement>(null);
   const [tooltipLeft, setTooltipLeft] = useState(0);
 
-  useEffect(() => {
+  const updateTooltipPosition = useCallback(() => {
     if (!sliderRef.current) return;
 
     const slider = sliderRef.current;
@@ -21,11 +22,24 @@ export default function AgeSlider({ value, onChange }: Props) {
     const left = percent * (sliderWidth - thumbWidth) + thumbWidth / 2;
 
     setTooltipLeft(left);
-  }, [value]);
+  }, [value, min, max]);
+
+  useEffect(() => {
+    updateTooltipPosition();
+  }, [updateTooltipPosition]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      updateTooltipPosition();
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [updateTooltipPosition]);
 
   return (
     <div className="flex flex-col mb-6">
-      <label className="mb-1 text-base font-normal">Age</label>
+      <label className={commonClasses.formLabel}>Age</label>
       <div className="relative w-full max-w-[426px]">
         <div className="flex justify-between mb-1 text-sm font-medium text-gray-700 px-1">
           <span>{min}</span>
